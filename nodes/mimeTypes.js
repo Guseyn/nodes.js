@@ -71,6 +71,8 @@ const mimeTypes = {
   isp: 'application/x-internet-signup',
   iii: 'application/x-iphone',
   js: 'application/x-javascript',
+  // ES modules published as .mjs; a browser runs a module script only when its type is JavaScript
+  mjs: 'application/x-javascript',
   wasm: 'application/wasm',
   json: 'application/json',
   latex: 'application/x-latex',

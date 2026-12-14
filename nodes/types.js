@@ -108,12 +108,43 @@
  */
 
 /**
+ * @typedef {Object} NodesHostRouterParams
+ * @property {NodesRequestStream} stream
+ * @property {RequestHeaders} headers
+ * @property {string} requestUrl
+ * @property {string} requestMethod
+ * @property {string} requestAuthority
+ * @property {any} config
+ * @property {NodesAppDeps} deps
+ */
+
+/**
+ * Runs before anything else for every request (index file included).
+ * Return true when it has responded, so nothing else handles the request.
+ * @typedef {(params: NodesHostRouterParams) => (boolean | Promise<boolean>)} NodesHostRouter
+ */
+
+/**
+ * @typedef {Object} NodesTlsFiles
+ * @property {string} keyFile
+ * @property {string} certFile
+ */
+
+/**
+ * Picks the key/cert files for a TLS handshake by its SNI server name
+ * (null → the default files from config).
+ * @typedef {(servername: string) => (NodesTlsFiles | null)} NodesTlsFilesForServername
+ */
+
+/**
  * @typedef {Object} NodesApp
  * @property {NodesEndpoint[]} [api]
  * @property {NodesSrc[]} [static]
  * @property {string} [indexFile]
  * @property {NodesAppDeps} deps
  * @property {any} [config]
+ * @property {NodesHostRouter} [hostRouter]
+ * @property {NodesTlsFilesForServername} [tlsFilesForServername]
  */
 
 /**
@@ -122,6 +153,8 @@
  * @property {NodesSrc[]} static
  * @property {string} indexFile
  * @property {NodesAppDeps} deps
+ * @property {NodesHostRouter} [hostRouter]
+ * @property {NodesTlsFilesForServername} [tlsFilesForServername]
  */
 
 /**

@@ -61,6 +61,21 @@ export default async function handleRequests(app, stream, headers) {
     originalEnd.call(stream, body)
   }
 
+  if (app.hostRouter) {
+    const handledByHostRouter = await app.hostRouter({
+      stream,
+      headers,
+      requestUrl,
+      requestMethod,
+      requestAuthority,
+      config: app.config,
+      deps: app.deps
+    })
+    if (handledByHostRouter) {
+      return
+    }
+  }
+
   if (app.indexFile && requestMethod === 'GET' && (requestUrl === '/' || requestUrl === '')) {
     fs.stat(app.indexFile, (err, stats) => {
       if (err) {

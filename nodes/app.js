@@ -7,12 +7,16 @@ export default function app({
   api,
   static: staticFiles,
   indexFile,
-  deps
+  deps,
+  hostRouter,
+  tlsFilesForServername
 }) {
   return {
     api,
     static: staticFiles,
     indexFile,
-    deps
+    deps,
+    hostRouter,
+    tlsFilesForServername
   }
 }

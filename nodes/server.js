@@ -34,12 +34,17 @@ export default function server(app) {
     key,
     cert,
     SNICallback: (servername, callback) => {
-      const { keyFile: sniKeyFile, certFile: sniCertFile } = resolveTlsFiles()
-      const ctx = tls.createSecureContext({
-        key: fs.readFileSync(sniKeyFile),
-        cert: fs.readFileSync(sniCertFile)
-      })
-      callback(null, ctx)
+      try {
+        const files = (app.tlsFilesForServername && app.tlsFilesForServername(servername)) || resolveTlsFiles()
+        callback(null, secureContextForFiles(files))
+      } catch (err) {
+        runtime.log(`${logSymbols.err} TLS files for ${servername} failed, using the default ones:`, err)
+        try {
+          callback(null, secureContextForFiles(resolveTlsFiles()))
+        } catch (defaultErr) {
+          callback(/** @type {Error} */ (defaultErr))
+        }
+      }
     },
     allowHTTP1: true
   }, async (req, res) => {
@@ -120,6 +125,30 @@ export default function server(app) {
       }
     }
   }
+}
+
+/** @type {Map<string, { version: string, context: import('tls').SecureContext }>} */
+const secureContextsByFiles = new Map()
+
+/**
+ * Secure contexts are cached per key/cert pair and rebuilt when either file
+ * changes (renewed certificates are picked up without a restart).
+ * @param {import('./types.js').NodesTlsFiles} files
+ * @returns {import('tls').SecureContext}
+ */
+function secureContextForFiles({ keyFile, certFile }) {
+  const cacheKey = `${keyFile}|${certFile}`
+  const version = `${fs.statSync(keyFile).mtimeMs}|${fs.statSync(certFile).mtimeMs}`
+  const cached = secureContextsByFiles.get(cacheKey)
+  if (cached && cached.version === version) {
+    return cached.context
+  }
+  const context = tls.createSecureContext({
+    key: fs.readFileSync(keyFile),
+    cert: fs.readFileSync(certFile)
+  })
+  secureContextsByFiles.set(cacheKey, { version, context })
+  return context
 }
 
 /**

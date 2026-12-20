@@ -594,9 +594,11 @@ async function computeHashesBottomUp(node, visited = new Set()) {
     return null
   }
 
-  // Avoid revisiting nodes or infinite loops
+  // Each file is processed once. A file seen again is either done (its hash is set)
+  // or an ancestor still being processed: an import cycle, whose import is left
+  // unversioned (its hash isn't known yet)
   if (visited.has(node.filePath)) {
-    return node
+    return node.hash ? node : null
   }
   visited.add(node.filePath)
 
@@ -610,9 +612,9 @@ async function computeHashesBottomUp(node, visited = new Set()) {
   // (2) Traverse all child imports first (post-order traversal)
   // ─────────────────────────────────────────────────────────────
   for (const imp of node.imports) {
-    const child = await computeHashesBottomUp(imp.node)
+    const child = await computeHashesBottomUp(imp.node, visited)
     if (!child) {
-      runtime.log(`${logSymbols.warn} Skipped missing child import for ${imp.spec}`)
+      runtime.log(`${logSymbols.warn} Skipped import ${imp.spec} (missing, or an import cycle)`)
       continue
     }
 

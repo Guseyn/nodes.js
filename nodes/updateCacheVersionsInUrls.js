@@ -109,7 +109,8 @@ async function processUrlsInHtmlOrMd(content, baseFolder, srcMapper, importMap) 
   // ─────────────────────────────────────────────────────────────
   runtime.log(`${logSymbols.arrow} Step 3: Processing <script type="module"> blocks...`)
   const moduleRegex = /^([ \t]*)<script\s+type=["']module["'](?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gim
-  const importModuleRegex = /import\s+['"]([^'"]+\.js)['"]/i
+  // with its ?v= if it has one, so a second run updates it like the other URLs
+  const importModuleRegex = /import\s+['"]([^'"]+\.js(?:\?[^'"]*)?)['"]/i
   let moduleMatch
   while ((moduleMatch = moduleRegex.exec(content)) !== null) {
     const outerIndent = moduleMatch[1] || ''

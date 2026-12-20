@@ -9,7 +9,7 @@ import runtime from '#nodes/runtime.js'
 /**
  * @typedef {Object} DependencyNode
  * @property {string} filePath
- * @property {{ spec: string, node: DependencyNode }[]} imports
+ * @property {{ spec: string, node: DependencyNode, isImportMapKey: boolean }[]} imports
  * @property {string|null} hash
  */
 
@@ -554,7 +554,11 @@ async function buildDependencyTree(filePath, baseFolder, srcMapper, importMap, v
     }
     const child = await buildDependencyTree(resolved, baseFolder, srcMapper, importMap, visited)
     if (child) {
-      node.imports.push({ spec, node: child })
+      // A bare specifier that is a whole key of the import map ("#mermaid", not
+      // "#docs/x.js") must stay as it is: "#mermaid?v=…" is not in the map, so the
+      // browser can't resolve it. Its version goes in the import map's value instead.
+      const isImportMapKey = Object.prototype.hasOwnProperty.call(importMap || {}, spec) && !spec.endsWith('/')
+      node.imports.push({ spec, node: child, isImportMapKey })
     }
   }
 
@@ -623,6 +627,9 @@ async function computeHashesBottomUp(node, visited = new Set()) {
     // (3) Replace child import specifier with versioned one
     // ─────────────────────────────────────────────────────────────
     const { spec } = imp
+    if (imp.isImportMapKey) {
+      continue
+    }
 
     // If import already has
     const newSpec = spec.includes('?v=')

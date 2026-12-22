@@ -109,7 +109,7 @@ async function processUrlsInHtmlOrMd(content, baseFolder, srcMapper, importMap) 
   // ─────────────────────────────────────────────────────────────
   runtime.log(`${logSymbols.arrow} Step 3: Processing <script type="module"> blocks...`)
   const moduleRegex = /^([ \t]*)<script\s+type=["']module["'](?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gim
-  // with its ?v= if it has one, so a second run updates it like the other URLs
+  // with its 
   const importModuleRegex = /import\s+['"]([^'"]+\.js(?:\?[^'"]*)?)['"]/i
   let moduleMatch
   while ((moduleMatch = moduleRegex.exec(content)) !== null) {
@@ -555,7 +555,7 @@ async function buildDependencyTree(filePath, baseFolder, srcMapper, importMap, v
     const child = await buildDependencyTree(resolved, baseFolder, srcMapper, importMap, visited)
     if (child) {
       // A bare specifier that is a whole key of the import map ("#mermaid", not
-      // "#docs/x.js") must stay as it is: "#mermaid?v=…" is not in the map, so the
+      // "#docs/x.js") must stay as it is: "#mermaid" is not in the map, so the
       // browser can't resolve it. Its version goes in the import map's value instead.
       const isImportMapKey = Object.prototype.hasOwnProperty.call(importMap || {}, spec) && !spec.endsWith('/')
       node.imports.push({ spec, node: child, isImportMapKey })

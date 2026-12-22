@@ -32,11 +32,16 @@ export default async function handleRequests(app, stream, headers) {
   stream._hasResponded = false
   stream._hasEnded = false
 
+  // HTTP/2 marks the writable side of a HEAD request's stream as ended before
+  // anything is sent (a HEAD response has no body), so for HEAD writableEnded
+  // doesn't mean the response is done: its headers still have to go out.
+  const isHeadRequest = requestMethod === 'HEAD'
+
   stream.respond = function (headers) {
     if (
       stream.closed ||
       stream.destroyed || 
-      stream.writableEnded || 
+      (stream.writableEnded && !isHeadRequest) || 
       stream.aborted ||
       stream._hasResponded
     ) {
@@ -76,7 +81,7 @@ export default async function handleRequests(app, stream, headers) {
     }
   }
 
-  if (app.indexFile && requestMethod === 'GET' && (requestUrl === '/' || requestUrl === '')) {
+  if (app.indexFile && (requestMethod === 'GET' || isHeadRequest) && (requestUrl === '/' || requestUrl === '')) {
     fs.stat(app.indexFile, (err, stats) => {
       if (err) {
         throw err

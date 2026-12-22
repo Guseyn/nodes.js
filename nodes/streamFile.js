@@ -94,6 +94,13 @@ export default function streamFile({
     return
   }
 
+  // HEAD: the headers GET would get, and no body, so the file isn't opened
+  if (requestMethod === 'HEAD') {
+    stream.respond(responseHeaders)
+    stream.end()
+    return
+  }
+
   let readStream
   try {
     readStream = fs.createReadStream(file, {

@@ -12,7 +12,10 @@ export default function isEndpointMatchedWithRequestUrlAndMethod(endpoint, reque
     if (isEndpointCors) {
       endpoint.method += ',OPTIONS'
     }
-    const methodIsIncluded = endpoint.method.split(',').filter(t => t.trim() === requestMethod).length > 0
+    const methods = endpoint.method.split(',').map(t => t.trim())
+    // HEAD is GET without the body (RFC 9110), so whatever answers GET answers HEAD;
+    // the stream drops the body (see handleRequests and streamFile)
+    const methodIsIncluded = methods.includes(requestMethod) || (requestMethod === 'HEAD' && methods.includes('GET'))
     match = methodIsIncluded && matchUrlPattern(endpoint.urlPattern, requestUrl)
   } else {
     match = matchUrlPattern(endpoint.urlPattern, requestUrl)

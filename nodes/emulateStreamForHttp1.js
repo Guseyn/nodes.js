@@ -9,12 +9,20 @@ export default function emulateStreamForHttp1(req, res) {
   const stream = new Duplex({
     read() {},
 
+    // A client that went away mid-response (closed tab, aborted fetch) must not
+    // crash the worker: what is left to write has nowhere to go, so it's dropped.
     write(chunk, encoding, callback) {
-      res.write(chunk, encoding, callback)
+      if (res.destroyed || res.writableEnded) {
+        callback()
+        return
+      }
+      res.write(chunk, encoding, () => callback())
     },
 
     final(callback) {
-      res.end()
+      if (!res.destroyed && !res.writableEnded) {
+        res.end()
+      }
       callback()
     }
   })
